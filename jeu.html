@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Le Bouclier des Lumières</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chargement des polices (style mystique/ancien et UI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* Définition des polices personnalisées */
+        body {
+            font-family: 'Merriweather', serif; /* Police par défaut pour le texte d'ambiance */
+            /* Fond d'ambiance "sous terre" */
+            background-image: url('https://images.unsplash.com/photo-1543708609-b42d760a08d6?auto=format&fit=crop&w=1260&h=750&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed; /* Le fond reste fixe au défilement */
+        }
+        
+        .font-ui {
+            font-family: 'Inter', sans-serif; /* Police pour les boutons et l'UI */
+        }
+        
+        .font-title {
+            font-family: 'Merriweather', serif;
+            font-weight: 700;
+        }
+
+        /* Effet de vignette sombre pour l'ambiance "tombe" */
+        #game-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(ellipse at center, 
+                rgba(0,0,0,0) 0%, 
+                rgba(0,0,0,0.7) 70%, 
+                rgba(0,0,0,0.9) 100%
+            );
+            pointer-events: none;
+            z-index: 10;
+            transition: all 0.5s ease;
+        }
+
+        /* Styles de page dynamiques pour les lueurs */
+        .page-style-dark {
+            box-shadow: 0 0 25px 10px rgba(20, 20, 20, 0.5);
+        }
+        .page-style-red-glow {
+            box-shadow: 0 0 45px 20px rgba(220, 38, 38, 0.4); /* Lueur rouge pour ÉCHEC */
+        }
+        .page-style-golden-glow {
+            box-shadow: 0 0 45px 20px rgba(217, 119, 6, 0.3); /* Lueur dorée pour SUCCÈS */
+        }
+        .page-style-victory {
+            box-shadow: 0 0 60px 30px rgba(250, 204, 21, 0.5); /* Lueur de victoire éclatante */
+        }
+
+        /* Nouveaux styles pour les images de fond des menaces */
+        .threat-bg {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-size: cover;
+            /* background-position est défini en ligne */
+            opacity: 0;
+            transition: opacity 0.7s ease-in-out;
+            z-index: 5; /* Se place derrière le texte mais devant le fond */
+            /* Masque pour fondre l'image dans le décor et ne pas être trop brutale */
+            mask-image: radial-gradient(ellipse at center, black 20%, transparent 75%);
+            -webkit-mask-image: radial-gradient(ellipse at center, black 20%, transparent 75%);
+        }
+
+        /* Le JS ajoute 'data-threat' au conteneur, ce CSS l'utilise pour montrer la bonne image */
+        #game-container[data-threat="gauche"] #threat-bg-gauche { opacity: 0.8; }
+        #game-container[data-threat="haut"] #threat-bg-haut { opacity: 0.8; }
+        #game-container[data-threat="droite"] #threat-bg-droite { opacity: 0.8; }
+        #game-container[data-threat="bas"] #threat-bg-bas { opacity: 0.8; }
+    </style>
+</head>
+<body class="bg-black text-gray-200 flex items-center justify-center min-h-screen p-4">
+
+    <!-- Définitions des icônes SVG (pour les réutiliser) -->
+    <svg width="0" height="0" class="absolute">
+        <defs>
+            <!-- Icône [PRIÈRE] - Mains en prière -->
+            <svg id="icon-priere" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-12 h-12 text-yellow-500">
+                <path fill-rule="evenodd" d="M14.615 1.595a.75.75 0 01.359.852L12.982 9.75h3.268a.75.75 0 01.53 1.28l-6.25 6.25a.75.75 0 01-1.137-1.002L11.018 9.75H7.75a.75.75 0 01-.53-1.28l6.25-6.25a.75.75 0 01.796-.057zM17.25 9.75a.75.75 0 01.75.75v6.75a.75.75 0 01-1.5 0v-6.75a.75.75 0 01.75-.75z" clip-rule="evenodd" />
+                <path d="M6.75 12.75a.75.75 0 01.75-.75h.01a.75.75 0 01.75.75v6.75a.75.75 0 01-1.5 0v-6.75a.75.75 0 01.75-.75zM8.25 19.5a.75.75 0 000 1.5h.01a.75.75 0 000-1.5h-.01zM9.75 16.5a.75.75 0 01.75-.75h.01a.75.75 0 01.75.75v.75a.75.75 0 01-1.5 0v-.75a.75.75 0 01.75-.75zM11.25 19.5a.75.75 0 000 1.5h.01a.75.75 0 000-1.5h-.01zM12.75 16.5a.75.75 0 01.75-.75h.01a.75.75 0 01.75.75v.75a.75.75 0 01-1.5 0v-.75a.75.75 0 01.75-.75zM14.25 19.5a.75.75 0 000 1.5h.01a.75.75 0 000-1.5h-.01z" />
+            </svg>
+            <!-- Icône [AUMÔNE] - Main donnant une pièce -->
+            <svg id="icon-aumone" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-12 h-12 text-yellow-500">
+                <path d="M10.5 1.5a.75.75 0 01.75.75V3h1.5V2.25a.75.75 0 011.5 0V3h1.5V2.25a.75.75 0 011.5 0V3h1.5a.75.75 0 01.75.75v1.5H18v1.5h1.5v1.5H18v1.5h1.5V12h-1.5v1.5H18v1.5h-1.5V18h-1.5v-1.5H15V18h-1.5v-1.5H12V18h-1.5v-1.5H9V18H7.5v-1.5H6V18H4.5v-1.5H3V18H1.5a.75.75 0 01-.75-.75v-1.5H3v-1.5H1.5v-1.5H3V9H1.5V7.5H3V6H1.5V4.5H3V3.75A.75.75 0 013.75 3h1.5V2.25a.75.75 0 011.5 0V3h1.5V2.25a.75.75 0 011.5 0V3h.75V1.5a.75.75 0 01.75-.75z" />
+                <path fill-rule="evenodd" d="M6 6H4.5v1.5H6V6zM6 9H4.5v1.5H6V9zM6 12H4.5v1.5H6V12zM6 15H4.5v1.5H6V15zM7.5 18V6H9v12H7.5zM10.5 18V6H12v12h-1.5zM13.5 18V6H15v12h-1.5zM16.5 6H18v1.5h-1.5V6zM16.5 9H18v1.5h-1.5V9zM16.5 12H18v1.5h-1.5V12zM16.5 15H18v1.5h-1.5V15z" clip-rule="evenodd" />
+            </svg>
+            <!-- Icône [JEÛNE] - Lune et étoile -->
+            <svg id="icon-jeune" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-12 h-12 text-yellow-500">
+                <path d="M1.313 11.025a.75.75 0 01.624.816 9.75 9.75 0 0017.39 3.09.75.75 0 011.23-
